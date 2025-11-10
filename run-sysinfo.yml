@@ -1,0 +1,30 @@
+name: Run Sysinfo Script
+
+# Trigger on push to main (and on PRs to main)
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Make script executable
+        run: |
+          chmod +x ./sysinfo.sh || true
+
+      - name: Run sysinfo and save output
+        run: |
+          ./sysinfo.sh > sysinfo-output.txt 2>&1 || true
+          echo "Saved sysinfo to sysinfo-output.txt"
+
+      - name: Upload sysinfo output as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sysinfo-output
+          path: sysinfo-output.txt
